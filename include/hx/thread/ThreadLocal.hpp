@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HX_THREAD_THREADLOCAL_HPP
+#define HX_THREAD_THREADLOCAL_HPP
 
 #ifndef HXCPP_H
 #include <hxcpp.h>
@@ -15,6 +16,8 @@ namespace hx
 			struct Impl;
 
 			Impl* impl;
+			// Slots are recycled, values a thread stored for an older generation are not visible.
+			const int generation;
 
 		public:
 			ThreadLocal_obj();
@@ -24,3 +27,5 @@ namespace hx
 		};
 	}
 }
+
+#endif

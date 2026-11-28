@@ -3,11 +3,14 @@ inputs:
   haxe:
     required: true
     type: string
+  arch:
+    required: true
+    type: string
 runs:
   using: composite
   steps:
     - name: install haxe
-      uses: krdlab/setup-haxe@v2
+      uses: krdlab/setup-haxe@2158bbdec718708920c54ab91fb19d8ddfa28f32
       with:
         haxe-version: ${{ inputs.haxe }}
 
@@ -20,7 +23,7 @@ runs:
         haxelib list
 
     - name: install native libraries
-      if: runner.os == 'Linux'
+      if: runner.os == 'Linux' && inputs.arch == 32
       shell: pwsh
       run: |
         sudo apt-get update -qqy

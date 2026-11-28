@@ -1,11 +1,12 @@
-#pragma once
+#ifndef CPP_MARSHAL_POINTERTYPE_HPP
+#define CPP_MARSHAL_POINTERTYPE_HPP
 
 #include "Definitions.inc"
 
 template<class T>
 inline T* cpp::marshal::PointerType<T>::FromDynamic(const Dynamic& inRHS)
 {
-    return FromBoxed(inRHS.StaticCast<Boxed<T>>());
+    return FromBoxed(inRHS.StaticCast<Boxed<TPtr>>());
 }
 
 template<class T>
@@ -66,3 +67,5 @@ inline cpp::marshal::PointerType<T>& cpp::marshal::PointerType<T>::operator=(con
 
     return *this;
 }
+
+#endif
