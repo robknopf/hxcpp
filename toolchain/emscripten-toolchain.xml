@@ -95,7 +95,7 @@
      <flag value="-fwasm-exceptions" unless="HXCPP_NO_WASM_EXEPTIONS" />
   </section>
   <flag value="${HXCPP_OPTIM_LEVEL}" />
-  <flag value="-flto" if="HXCPP_EMSCRIPTEN_LTO" />
+  <flag value="-flto" if="HXCPP_OPTIMIZE_LINK" unless="debug" />
   <flag value="-fpic" if="HXCPP_EMSCRIPTEN_FPIC" />
   <flag value="-fPIC" if="HXCPP_EMSCRIPTEN_FPIC" />
   <flag value="-DEMSCRIPTEN"/>
@@ -172,7 +172,7 @@
 <linker id="exe" exe="emcc">
   <exe name="${CXX}" if="CXX" />
   <fromfile value="" if="GCC_OLD" />
-  <flag value="-flto" if="HXCPP_EMSCRIPTEN_LTO" />
+  <flag value="-flto" if="HXCPP_OPTIMIZE_LINK" unless="debug" />
   <flag value="${HXCPP_LINK_OPTIM_LEVEL}" />
 
   <section if="HXCPP_LINK_MEMORY_GROWTH" >
