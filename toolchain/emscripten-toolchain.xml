@@ -213,7 +213,7 @@
      <flag value="BINARYEN_METHOD='${BINARYEN_METHOD}'" />
   </section>
 
-  <flag value="--bind" unless="HXCPP_EMSCRIPTEN_NO_EMBIND" />
+  <flag value="--bind" />
 
   <!-- <lib name="-ldl"/> -->
   <ext value="${HXCPP_LINK_EMSCRIPTEN_EXT}"/>
