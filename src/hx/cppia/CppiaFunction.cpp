@@ -384,7 +384,7 @@ void ScriptCallable::genArgs(CppiaCompiler *compiler, CppiaExpr *inThis, Express
 
 
 #ifdef HXCPP_DEBUGGER
-static void SLJIT_CALL zeroLocals(unsigned char *inLocals, void *inSize)
+static void SLJIT_FUNC zeroLocals(unsigned char *inLocals, void *inSize)
 {
    memset(inLocals, 0, (size_t)inSize);
 }
