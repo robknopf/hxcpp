@@ -7,6 +7,42 @@
 extern void __hxt_new_array(void* obj, int size);
 #endif
 
+#ifdef HXCPP_COMPACT_SORT
+void hx::CompactStableSort(void *inBase, int inCount, int inElemSize, bool (*inLess)(const void *, const void *, void *), void *inCtx)
+{
+   if (inCount < 2)
+      return;
+   const size_t sz = inElemSize;
+   char *base = (char *)inBase;
+   std::vector<char> buffer(inCount * sz);
+   char *src = base;
+   char *dst = &buffer[0];
+   // bottom-up merge sort, taking from the left run on ties to stay stable
+   for(int width = 1; width < inCount; width *= 2)
+   {
+      for(int lo = 0; lo < inCount; lo += 2 * width)
+      {
+         int mid = std::min(lo + width, inCount);
+         int hi = std::min(lo + 2 * width, inCount);
+         int i = lo, j = mid, k = lo;
+         while(i < mid && j < hi)
+         {
+            if (inLess(src + j * sz, src + i * sz, inCtx))
+               memcpy(dst + (k++) * sz, src + (j++) * sz, sz);
+            else
+               memcpy(dst + (k++) * sz, src + (i++) * sz, sz);
+         }
+         memcpy(dst + k * sz, src + i * sz, (mid - i) * sz);
+         k += mid - i;
+         memcpy(dst + k * sz, src + j * sz, (hi - j) * sz);
+      }
+      std::swap(src, dst);
+   }
+   if (src != base)
+      memcpy(base, src, inCount * sz);
+}
+#endif
+
 namespace
 {
     template<class ELEM>
@@ -33,6 +69,13 @@ namespace
             }
         };
 
+#ifdef HXCPP_COMPACT_SORT
+        static bool compactLess(const void *inA, const void *inB, void *inSorter)
+        {
+            return (*(ArraySorter *)inSorter)(*(const uint32_t *)inA, *(const uint32_t *)inB);
+        }
+#endif
+
         template<class STORE>
         static void SortImpl(ELEM* inArray, const int inLength, SorterFunc inSorter)
         {
@@ -42,7 +85,12 @@ namespace
                 index[i] = static_cast<STORE>(i);
             }
 
+#ifdef HXCPP_COMPACT_SORT
+            ArraySorter sorter(inArray, inSorter);
+            hx::CompactStableSort(&index[0], inLength, sizeof(STORE), compactLess, &sorter);
+#else
             std::stable_sort(index.begin(), index.end(), ArraySorter(inArray, inSorter));
+#endif
 
             // Put the results back ...
             for (int i = 0; i < inLength; i++)
@@ -66,6 +114,10 @@ namespace
                 return;
             }
 
+#ifdef HXCPP_COMPACT_SORT
+            SortImpl<uint32_t>(base, length, sorter);
+            return;
+#endif
             if (length <= std::numeric_limits<uint8_t>::max())
             {
                 SortImpl<uint8_t>(base, length, sorter);

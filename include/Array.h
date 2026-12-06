@@ -6,6 +6,15 @@
 //
 // Provides an "Null<Object>" of given type.  For types that can't actually be null, Dynamic is used.
 
+#ifdef HXCPP_COMPACT_SORT
+namespace hx
+{
+// One stable merge sort shared by all element types (instead of a std::sort/std::stable_sort copy per type).
+// Only used for plain data; arrays of GC references go through safeSort, which sorts an index array.
+HXCPP_EXTERN_CLASS_ATTRIBUTES void CompactStableSort(void *inBase, int inCount, int inElemSize, bool (*inLess)(const void *, const void *, void *), void *inCtx);
+}
+#endif
+
 namespace hx
 {
 
@@ -888,11 +897,20 @@ public:
       SorterFunc mFunc;
    };
 
+#ifdef HXCPP_COMPACT_SORT
+   static bool compactLess(const void *inA, const void *inB, void *inSorter)
+   {
+      return (*(Sorter *)inSorter)(*(const ELEM_ *)inA, *(const ELEM_ *)inB);
+   }
+
+   inline void qsort(SorterFunc inSorter) { sort(inSorter); }
+#else
    inline void qsort(SorterFunc inSorter)
    {
       ELEM_ *e = (ELEM_ *)mBase;
       std::sort(e, e+length, Sorter(inSorter) );
    }
+#endif
 
    void sort(SorterFunc inSorter)
    {
@@ -905,7 +923,12 @@ public:
       else
       {
          ELEM_ *e = (ELEM_ *)mBase;
+#ifdef HXCPP_COMPACT_SORT
+         Sorter sorter(inSorter);
+         hx::CompactStableSort(e, length, sizeof(ELEM_), compactLess, &sorter);
+#else
          std::stable_sort(e, e+length, Sorter(inSorter) );
+#endif
       }
    }
 
