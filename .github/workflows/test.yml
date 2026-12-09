@@ -54,6 +54,14 @@ jobs:
           haxe compile.hxml -D ${{ env.HXCPP_ARCH_FLAG }}
           bin/TestMain
 
+      - name: haxe (HXCPP_COMPACT_SORT)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        working-directory: test/haxe
+        run: |
+          set -x
+          haxe compile.hxml -D ${{ env.HXCPP_ARCH_FLAG }} -D HXCPP_COMPACT_SORT
+          bin/TestMain
+
       - name: std
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: test/std

@@ -16,6 +16,42 @@ class SortData
 
 class TestSort extends Test
 {
+   // Arrays stored by value (Int, Float): in order, and stable
+   public function testValues()
+   {
+      var count = 10000;
+
+      // the key is the low part; the high part is the position before the sort
+      var ints = [for(i in 0...count) ((i*7919) % 100) + i*100];
+      ints.sort( function(a,b) return (a % 100) - (b % 100) );
+      var ok = ints.length == count;
+      for(i in 1...ints.length)
+      {
+         var a = ints[i-1], b = ints[i];
+         if (a % 100 > b % 100 || (a % 100 == b % 100 && a >= b))
+            ok = false;
+      }
+      Assert.isTrue(ok);
+
+      var floats = [for(i in 0...count) ((i*7919) % 100) + i*100.0];
+      floats.sort( function(a,b) return Std.int(a % 100) - Std.int(b % 100) );
+      ok = floats.length == count;
+      for(i in 1...floats.length)
+      {
+         var a = floats[i-1], b = floats[i];
+         if (a % 100 > b % 100 || (a % 100 == b % 100 && a >= b))
+            ok = false;
+      }
+      Assert.isTrue(ok);
+
+      var one = [5];
+      one.sort( function(a,b) return a - b );
+      Assert.equals( 5, one[0] );
+      var none = new Array<Int>();
+      none.sort( function(a,b) return a - b );
+      Assert.equals( 0, none.length );
+   }
+
    public function testObjects()
    {
       var tests = new Array<SortData>();
